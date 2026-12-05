@@ -3,51 +3,221 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J.A.R.V.I.S Open Agent</title>
+    <title>J.A.R.V.I.S | Open Agentic Web</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0a0a0a; color: #e0e0e0; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        .container { max-width: 800px; width: 100%; background: #111; padding: 20px; border-radius: 10px; box-shadow: 0 0 20px rgba(0, 188, 212, 0.2); }
-        h1 { color: #00bcd4; text-align: center; }
-        .config-panel { background: #1a1a1a; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #333; }
-        .config-panel input { width: 80%; padding: 10px; background: #222; border: 1px solid #444; color: #fff; border-radius: 4px; margin-right: 10px; }
-        .config-panel button { padding: 10px 20px; background: #00bcd4; color: #000; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
-        .chat-window { height: 400px; overflow-y: auto; background: #000; border: 1px solid #333; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-        .message { margin-bottom: 15px; padding: 10px; border-radius: 6px; }
-        .message.user { background: #333; text-align: right; }
-        .message.jarvis { background: #004d40; border-left: 4px solid #00bcd4; }
-        .message.system { background: #b71c1c; text-align: center; font-size: 12px; }
-        .input-area { display: flex; gap: 10px; }
-        .input-area input { flex: 1; padding: 15px; background: #222; border: 1px solid #444; color: #fff; border-radius: 4px; }
-        .input-area button { padding: 15px 30px; background: #00bcd4; color: #000; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        :root {
+            --primary: #00bcd4;
+            --primary-dark: #008ba3;
+            --bg-dark: #0a0a0a;
+            --bg-panel: #141414;
+            --text-main: #e0e0e0;
+            --text-muted: #888;
+            --border: #2a2a2a;
+            --success: #4caf50;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body { 
+            background-color: var(--bg-dark); 
+            color: var(--text-main); 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 188, 212, 0.05), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 188, 212, 0.05), transparent 25%);
+        }
+
+        /* --- HEADER --- */
+        header { 
+            background-color: rgba(20, 20, 20, 0.9); 
+            padding: 15px 30px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            z-index: 10;
+        }
+        .logo-area { display: flex; align-items: center; gap: 15px; }
+        .logo-area h1 { color: var(--primary); font-size: 22px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
+        .badge { background: rgba(0, 188, 212, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 11px; border: 1px solid var(--primary); font-weight: bold;}
+        
+        .status-area { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background-color: #d32f2f; }
+        .dot.online { background-color: var(--success); box-shadow: 0 0 10px var(--success); }
+
+        /* --- MAIN LAYOUT --- */
+        main { display: flex; flex: 1; overflow: hidden; padding: 20px; gap: 20px; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+        /* --- LEFT PANEL (INFO) --- */
+        .info-panel { 
+            flex: 1; 
+            max-width: 350px; 
+            background: var(--bg-panel); 
+            border: 1px solid var(--border); 
+            border-radius: 12px; 
+            padding: 25px; 
+            display: flex; 
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+        
+        .info-panel h2 { font-size: 16px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .info-card { background: rgba(0,0,0,0.3); border-left: 3px solid var(--primary); padding: 15px; border-radius: 4px; font-size: 14px; line-height: 1.5; color: #ccc;}
+        .info-card strong { color: #fff; display: block; margin-bottom: 5px; }
+
+        .manifest-data { font-family: monospace; font-size: 12px; color: var(--primary); background: #000; padding: 15px; border-radius: 6px; border: 1px solid var(--border); overflow-x: auto; white-space: pre-wrap;}
+
+        /* --- RIGHT PANEL (INTERFACE) --- */
+        .interface-panel { 
+            flex: 2; 
+            background: var(--bg-panel); 
+            border: 1px solid var(--border); 
+            border-radius: 12px; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden;
+        }
+
+        /* Tabs */
+        .tabs { display: flex; background: #111; border-bottom: 1px solid var(--border); }
+        .tab-btn { flex: 1; padding: 15px; background: transparent; border: none; color: var(--text-muted); font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.3s; border-bottom: 2px solid transparent; }
+        .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.02); }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: rgba(0, 188, 212, 0.05); }
+
+        /* Content Areas */
+        .tab-content { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+        .tab-content.active { display: flex; }
+
+        /* --- HUMAN TAB (CHAT) --- */
+        .chat-window { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .message { max-width: 80%; padding: 12px 18px; border-radius: 8px; font-size: 14px; line-height: 1.5; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .msg-jarvis { background: rgba(0, 188, 212, 0.1); border: 1px solid rgba(0, 188, 212, 0.3); color: #e0e0e0; align-self: flex-start; border-bottom-left-radius: 0; }
+        .msg-user { background: #333; color: #fff; align-self: flex-end; border-bottom-right-radius: 0; }
+        .msg-system { background: rgba(211, 47, 47, 0.1); color: #ff5252; align-self: center; font-size: 12px; border: 1px solid rgba(211, 47, 47, 0.3); border-radius: 20px; text-align: center; }
+        
+        .input-area { padding: 15px; border-top: 1px solid var(--border); display: flex; gap: 10px; background: #111; }
+        .input-area input { flex: 1; padding: 15px; background: #000; border: 1px solid var(--border); color: #fff; border-radius: 8px; font-size: 14px; outline: none; transition: 0.3s; }
+        .input-area input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(0, 188, 212, 0.2); }
+        .input-area button { padding: 0 25px; background: var(--primary); color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .input-area button:hover { background: var(--primary-dark); }
+
+        /* --- AGENT TAB (DEVELOPER) --- */
+        .agent-window { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; }
+        .agent-window p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+        .code-editor { width: 100%; height: 200px; background: #000; color: #00ffcc; border: 1px solid var(--border); padding: 15px; border-radius: 8px; font-family: monospace; font-size: 13px; resize: none; }
+        .code-editor:focus { border-color: var(--primary); outline: none; }
+        .agent-response { background: #000; border: 1px solid var(--success); padding: 15px; border-radius: 8px; font-family: monospace; font-size: 13px; color: var(--success); min-height: 100px; }
+        
+        .btn-secondary { background: transparent; color: var(--primary); border: 1px solid var(--primary); padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-secondary:hover { background: rgba(0, 188, 212, 0.1); }
+
+        /* --- CONFIG & CONTROLS --- */
+        .config-bar { padding: 15px; background: #1a1a1a; border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: center; }
+        .config-bar input { flex: 1; padding: 10px; background: #000; border: 1px solid var(--border); color: #fff; border-radius: 4px; font-size: 13px; }
+        .config-bar button { padding: 10px 20px; background: var(--success); color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        /* Footer */
+        footer { text-align: center; padding: 15px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border); background: #000; }
+        footer a { color: var(--primary); text-decoration: none; }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <h1>J.A.R.V.I.S Open Agent</h1>
-        <p style="text-align: center; font-size: 14px; color: #888;">Built for the Open Agentic Web Challenge by Gesner Deslandes</p>
+    <header>
+        <div class="logo-area">
+            <h1>J.A.R.V.I.S</h1>
+            <span class="badge">OPEN AGENTIC WEB</span>
+        </div>
+        <div class="status-area">
+            <div class="dot" id="status-dot"></div>
+            <span id="status-text">Agent Offline</span>
+        </div>
+    </header>
 
-        <!-- LLM Configuration Panel -->
-        <div class="config-panel">
-            <h3>LLM Configuration (Optional)</h3>
-            <p style="font-size: 12px; color: #aaa;">Enter your API key to enable the agent. For demo purposes, you can type "demo" to use simulated responses.</p>
-            <div style="margin-top: 10px;">
-                <input type="password" id="api-key" placeholder="Enter API Key (e.g., OpenAI, Otari) or 'demo'">
-                <button onclick="configureAgent()">Configure</button>
+    <main>
+        <!-- LEFT PANEL: Manifest & Info -->
+        <div class="info-panel">
+            <div>
+                <h2>Agent Overview</h2>
+                <div class="info-card" style="margin-top: 15px;">
+                    <strong>Creator</strong>
+                    Gesner Deslandes<br>
+                    Software Developer
+                </div>
+                <div class="info-card" style="margin-top: 15px;">
+                    <strong>Problem Solved</strong>
+                    Provides a private, browser-based AI assistant that eliminates server costs and puts users in control of their own LLM keys.
+                </div>
+            </div>
+            
+            <div>
+                <h2>Live Manifest JSON</h2>
+                <div class="manifest-data" id="manifest-display">
+                    Loading agent-manifest.json...
+                </div>
             </div>
         </div>
 
-        <!-- Chat Interface -->
-        <div class="chat-window" id="chat-window">
-            <div class="message system">System: Agent initialized. Please configure LLM to begin.</div>
-        </div>
+        <!-- RIGHT PANEL: Interface -->
+        <div class="interface-panel">
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('human')">🧑‍💻 Human Interface</button>
+                <button class="tab-btn" onclick="switchTab('agent')">🤖 Agent-to-Agent API</button>
+            </div>
 
-        <!-- User Input -->
-        <div class="input-area">
-            <input type="text" id="user-input" placeholder="Ask Jarvis a question..." onkeypress="handleKeyPress(event)">
-            <button onclick="sendMessage()">Send</button>
+            <!-- Human Chat Interface -->
+            <div id="tab-human" class="tab-content active">
+                <div class="chat-window" id="chat-window">
+                    <div class="message msg-system">System: J.A.R.V.I.S initialized. Please configure your LLM below to begin.</div>
+                </div>
+                <div class="input-area">
+                    <input type="text" id="user-input" placeholder="Ask Jarvis a question..." onkeypress="handleKeyPress(event)">
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+                <div class="config-bar">
+                    <input type="password" id="api-key" placeholder="Enter API Key (OpenAI, Otari) or type 'demo'">
+                    <button onclick="configureAgent()">Initialize LLM</button>
+                </div>
+            </div>
+
+            <!-- Agent API Interface -->
+            <div id="tab-agent" class="tab-content">
+                <div class="agent-window">
+                    <h3 style="color: var(--primary); font-size: 16px;">Agent-to-Agent Interaction</h3>
+                    <p>This endpoint allows other Open Agentic Web sites to communicate with J.A.R.V.I.S. Send a JSON payload to test the cross-site handshake.</p>
+                    
+                    <textarea id="agent-payload" class="code-editor">
+{
+  "action": "query",
+  "agent_id": "external-agent-001",
+  "prompt": "Jarvis, what are your capabilities?"
+}</textarea>
+                    
+                    <button class="btn-secondary" onclick="simulateAgentCall()" style="align-self: flex-start;">Send Payload to J.A.R.V.I.S</button>
+                    
+                    <h3 style="color: var(--success); font-size: 16px; margin-top: 10px;">Response Payload</h3>
+                    <div class="agent-response" id="agent-response">
+                        // Waiting for request...
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
+    </main>
+
+    <footer>
+        Built for the <a href="https://www.cognizant.com/" target="_blank">Open Agentic Web Challenge</a> by Gesner Deslandes | 
+        <a href="https://deslandes1.github.io/Let-s-Play-with-Jarvis/" target="_blank">Website</a> | 
+        Contact: (509)-47385663 | deslandes78@gmail.com
+    </footer>
 
     <!-- Load the runtime -->
     <script src="runtime.js"></script>
@@ -55,13 +225,38 @@
         // Initialize the agent
         const jarvis = new JarvisAgent();
 
+        // 1. Fetch and display the Manifest (Technological Implementation)
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await fetch('./agent-manifest.json');
+                const data = await response.json();
+                document.getElementById('manifest-display').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('manifest-display').textContent = "Error loading manifest. Ensure agent-manifest.json exists.";
+            }
+        });
+
+        // 2. Tab Switching Logic (Design)
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // 3. Human Chat Logic (Quality of Idea)
         function configureAgent() {
             const key = document.getElementById('api-key').value;
-            if (!key) return alert("Please enter a key.");
+            if (!key) return alert("Please enter an API key or type 'demo'.");
             
-            // Pass the key to the runtime
             const result = jarvis.configureLLM(key);
-            addMessage('System', `LLM Configured: ${result.message}`, 'system');
+            
+            document.getElementById('status-dot').classList.add('online');
+            document.getElementById('status-text').textContent = "Agent Online";
+            document.getElementById('status-text').style.color = "var(--success)";
+            
+            addMessage('System', 'LLM Configured. J.A.R.V.I.S is ready.', 'msg-system');
         }
 
         async function sendMessage() {
@@ -69,17 +264,15 @@
             const text = input.value.trim();
             if (!text) return;
 
-            // Add user message to chat
-            addMessage('User', text, 'user');
+            addMessage('You', text, 'msg-user');
             input.value = '';
 
-            // Call the agent runtime
             const response = await jarvis.interact(text);
             
             if (response.error) {
-                addMessage('System', response.error, 'system');
+                addMessage('System', response.error, 'msg-system');
             } else {
-                addMessage('J.A.R.V.I.S', response.response, 'jarvis');
+                addMessage('J.A.R.V.I.S', response.response, 'msg-jarvis');
             }
         }
 
@@ -87,13 +280,50 @@
             if (e.key === 'Enter') sendMessage();
         }
 
-        function addMessage(sender, text, type) {
+        function addMessage(sender, text, className) {
             const chatWindow = document.getElementById('chat-window');
             const msgDiv = document.createElement('div');
-            msgDiv.className = `message ${type}`;
-            msgDiv.innerHTML = `<strong>${sender}:</strong> ${text}`;
+            msgDiv.className = `message ${className}`;
+            
+            if (className === 'msg-system') {
+                msgDiv.innerHTML = text;
+            } else {
+                msgDiv.innerHTML = `<strong>${sender}:</strong><br>${text}`;
+            }
+            
             chatWindow.appendChild(msgDiv);
             chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        // 4. Agent-to-Agent Logic (Potential Impact)
+        async function simulateAgentCall() {
+            const payloadText = document.getElementById('agent-payload').value;
+            const responseBox = document.getElementById('agent-response');
+            
+            try {
+                const payload = JSON.parse(payloadText);
+                responseBox.textContent = "// Processing request from external agent...\n";
+                responseBox.style.color = "#ff9800"; // Orange for processing
+                
+                // Simulate network delay
+                setTimeout(async () => {
+                    const agentResponse = await jarvis.interact(payload.prompt || "No prompt provided");
+                    
+                    const finalJson = {
+                        status: "success",
+                        responding_agent: "J.A.R.V.I.S",
+                        timestamp: new Date().toISOString(),
+                        data: agentResponse
+                    };
+                    
+                    responseBox.textContent = JSON.stringify(finalJson, null, 2);
+                    responseBox.style.color = "var(--success)"; // Green for success
+                }, 1500);
+
+            } catch (e) {
+                responseBox.textContent = "// Error: Invalid JSON Payload.\n" + e.message;
+                responseBox.style.color = "#ff5252";
+            }
         }
     </script>
 </body>
