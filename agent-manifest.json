@@ -1,0 +1,34 @@
+{
+  "agent_network": {
+    "name": "J.A.R.V.I.S Open Agent",
+    "description": "An open-source browser-based agent network powered by Gesner Deslandes. It can answer questions, manage tasks, and interact with other agentic websites.",
+    "version": "1.0.0",
+    "creator": {
+      "name": "Gesner Deslandes",
+      "contact": "deslandes78@gmail.com",
+      "website": "https://deslandes1.github.io/Let-s-Play-with-Jarvis/"
+    },
+    "capabilities": [
+      {
+        "name": "general_assistance",
+        "description": "Can answer questions, process text, and execute tasks based on user prompts.",
+        "input_type": "text",
+        "output_type": "text"
+      },
+      {
+        "name": "cross_site_handshake",
+        "description": "Can interact with other Open Agentic Web compliant sites.",
+        "input_type": "json",
+        "output_type": "json"
+      }
+    ],
+    "endpoints": {
+      "interaction_url": "https://yourusername.github.io/jarvis-open-agent/",
+      "runtime_file": "runtime.js"
+    },
+    "llm_config": {
+      "requires_api_key": true,
+      "supported_providers": ["OpenAI", "Google", "Mozilla Otari"]
+    }
+  }
+}
